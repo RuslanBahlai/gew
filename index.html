@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор GEW LED — ROI та Економія</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: #0e0b1c;
+      color: #1a202c;
+      padding: 0 16px 64px;
+      min-height: 100vh;
+    }
+
+    .wrapper {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    /* ── Banner ── */
+    .banner {
+      width: 100%;
+      max-width: 1020px;
+      margin: 0 auto 28px;
+      display: block;
+      border-radius: 0 0 14px 14px;
+      overflow: hidden;
+      box-shadow: 0 8px 40px rgba(124, 58, 237, 0.35);
+    }
+    .banner img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* ── Branding bar above table ── */
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .brand-name {
+      font-size: 0.8rem;
+      color: #a78bfa;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .brand-hint {
+      font-size: 0.75rem;
+      color: #a0aec0;
+    }
+    .brand-hint span {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      background: #fffff2;
+      border: 1px solid #d4a800;
+      border-radius: 2px;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+
+    /* ── Main table ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 6px 36px rgba(124, 58, 237, 0.22);
+    }
+
+    /* ── Title row ── */
+    .row-title td {
+      background: linear-gradient(135deg, #1e0544 0%, #3b1278 100%);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 20px 24px;
+      letter-spacing: 0.025em;
+      line-height: 1.4;
+    }
+
+    /* ── Column header row ── */
+    thead.col-headers tr td {
+      background: #2d1265;
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 13px 14px;
+      text-align: center;
+      border-right: 1px solid rgba(255,255,255,0.18);
+      line-height: 1.35;
+    }
+    thead.col-headers tr td:first-child { text-align: left; }
+    thead.col-headers tr td:last-child { border-right: none; }
+
+    /* ── Section header rows ── */
+    .row-section td {
+      background: #ede9fe;
+      color: #4c1d95;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 9px 15px;
+      border-top: 2px solid #c4b5fd;
+      border-bottom: 1px solid #ddd6fe;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+    }
+
+    /* ── Data rows ── */
+    tbody tr.row-data td {
+      padding: 7px 14px;
+      border-bottom: 1px solid #e8edf5;
+      font-size: 0.875rem;
+      vertical-align: middle;
+    }
+    tbody tr.row-data:hover td {
+      background: #f7f9fd;
+    }
+
+    /* Column widths */
+    .col-param { width: 40%; color: #2d3748; }
+    .col-unit  { width: 12%; color: #718096; font-size: 0.8rem; text-align: center; white-space: nowrap; }
+    .col-merc  { width: 24%; text-align: right; }
+    .col-led   { width: 24%; text-align: right; }
+
+    /* ── Yellow input cells ── */
+    td.cell-input {
+      background: #FFFFF2CC;
+      padding: 5px 10px;
+    }
+    td.cell-input input {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      padding: 4px 6px;
+      font-size: 0.875rem;
+      font-family: inherit;
+      color: #1a202c;
+      text-align: right;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      -moz-appearance: textfield;
+    }
+    td.cell-input input::-webkit-outer-spin-button,
+    td.cell-input input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    td.cell-input input:focus {
+      outline: none;
+      border-color: #d4a800;
+      box-shadow: 0 0 0 2px rgba(212,168,0,0.25);
+      background: #fff;
+    }
+    td.cell-input input:hover:not(:focus) {
+      border-color: #e2c200;
+    }
+
+    /* ── Calculated cells ── */
+    td.cell-calc {
+      font-style: italic;
+      color: #4a5568;
+      padding: 7px 14px;
+      text-align: right;
+      background: #fafbfc;
+    }
+
+    /* ── Result / summary cells (green) ── */
+    td.cell-result {
+      background: #E2EFDA;
+      color: #1c4a2a;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-align: right;
+      padding: 10px 14px;
+    }
+    tr.row-total td {
+      border-top: 2px solid #a3cfa0;
+    }
+
+    /* ── Net savings row ── */
+    tr.row-savings td {
+      border-top: 2px solid #a3cfa0;
+    }
+    tr.row-savings td.savings-label {
+      background: #E2EFDA;
+      color: #1c4a2a;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 14px 16px;
+    }
+    tr.row-savings td.savings-value {
+      background: #E2EFDA;
+      color: #1c4a2a;
+      font-weight: 800;
+      font-size: 1.15rem;
+      text-align: center;
+      padding: 14px 16px;
+      letter-spacing: 0.01em;
+    }
+    #savings-positive { color: #1a6b36; }
+    #savings-negative { color: #c0392b; }
+
+    /* ── Footer ── */
+    .footer {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+
+    /* ── Chart card ── */
+    .chart-card {
+      margin-top: 28px;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 6px 32px rgba(0, 32, 96, 0.13);
+      padding: 24px 28px 20px;
+    }
+    .chart-card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #4c1d95;
+      text-align: center;
+      margin-bottom: 16px;
+      letter-spacing: 0.01em;
+    }
+    .chart-svg-wrap {
+      width: 100%;
+      overflow: visible;
+    }
+    .chart-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .chart-legend {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .chart-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      color: #4a5568;
+    }
+    .chart-legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      body { padding: 16px 8px 48px; }
+      .row-title td { font-size: 0.82rem; padding: 14px 12px; }
+      thead.col-headers tr td { font-size: 0.72rem; padding: 10px 8px; }
+      tbody tr.row-data td { font-size: 0.8rem; padding: 6px 8px; }
+      td.cell-input input { font-size: 0.8rem; }
+      .col-param { width: 36%; }
+      .col-unit  { width: 10%; font-size: 0.7rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="banner">
+  <img src="images/landing.jpg" alt="GEW LED — Калькулятор окупності ROI та економії">
+</div>
+
+<div class="wrapper" style="padding-top: 0;">
+
+  <div class="brand">
+    <span class="brand-name">GEW LED · Калькулятор</span>
+    <span class="brand-hint"><span></span>Жовті клітинки — поля для введення</span>
+  </div>
+
+  <table>
+    <!-- ═══ TITLE ═══ -->
+    <tbody>
+      <tr class="row-title">
+        <td colspan="4">КАЛЬКУЛЯТОР ОКУПНОСТІ (ROI) ТА ЕКОНОМІЇ:<br>GEW LED vs РТУТНІ СИСТЕМИ</td>
+      </tr>
+    </tbody>
+
+    <!-- ═══ COLUMN HEADERS ═══ -->
+    <thead class="col-headers">
+      <tr>
+        <td class="col-param">Параметр / Показник</td>
+        <td class="col-unit">Одиниця</td>
+        <td class="col-merc">Традиційна ртутна УФ-система</td>
+        <td class="col-led">Система GEW LED</td>
+      </tr>
+    </thead>
+
+    <tbody>
+
+      <!-- ═══ SECTION 1: INPUTS ═══ -->
+      <tr class="row-section">
+        <td colspan="4">1. Вхідні дані &nbsp;(жовті клітинки доступні для редагування)</td>
+      </tr>
+
+      <!-- Row 5: Grid electricity cost -->
+      <tr class="row-data">
+        <td class="col-param">Вартість електроенергії (Мережа)</td>
+        <td class="col-unit">грн/кВт·год</td>
+        <td class="col-merc cell-input">
+          <input type="number" id="m_grid" value="9" min="0" step="0.01" oninput="calc()">
+        </td>
+        <td class="col-led cell-input">
+          <input type="number" id="l_grid" value="9" min="0" step="0.01" oninput="calc()">
+        </td>
+      </tr>
+
+      <!-- Row 6: Generator electricity cost -->
+      <tr class="row-data">
+        <td class="col-param">Вартість електроенергії (Генератор)</td>
+        <td class="col-unit">грн/кВт·год</td>
+        <td class="col-merc cell-input">
+          <input type="number" id="m_gen" value="25" min="0" step="0.01" oninput="calc()">
+        </td>
+        <td class="col-led cell-input">
+          <input type="number" id="l_gen" value="25" min="0" step="0.01" oninput="calc()">
+        </td>
+      </tr>
+
+      <!-- Row 7: Generator time share (%) -->
+      <tr class="row-data">
+        <td class="col-param">Частка часу роботи від генератора</td>
+        <td class="col-unit">%</td>
+        <td class="col-merc cell-input">
+          <input type="number" id="m_genshare" value="30" min="0" max="100" step="1" oninput="calc()">
+        </td>
+        <td class="col-led cell-input">
+          <input type="number" id="l_genshare" value="30" min="0" max="100" step="1" oninput="calc()">
+        </td>
+      </tr>
+
+      <!-- Row 8: Working days per year -->
+      <tr class="row-data">
+        <td class="col-param">Робочі дні на рік</td>
+        <td class="col-unit">днів</td>
+        <td class="col-merc cell-input">
+          <input type="number" id="m_days" value="300" min="0" max="365" step="1" oninput="calc()">
+        </td>
+        <td class="col-led cell-input">
+          <input type="number" id="l_days" value="312" min="0" max="365" step="1" oninput="calc()">
+        </td>
+      </tr>
+
+      <!-- Row 9: Shifts per day -->
+      <tr class="row-data">
+        <td class="col-param">Кількість змін на день</td>
+        <td class="col-unit">змін</td>
+        <td class="col-merc cell-input">
+          <input type="number" id="m_shifts" value="2" min="1" max="4" step="1" oninput="calc()">
+        </td>
+        <td class="col-led cell-input">
+          <input type="number" id="l_shifts" value="2" min="1" max="4" step="1" oninput="calc()">
+        </td>
+      </tr>
+
+      <!-- Row 10: Hours per shift -->
+      <tr class="row-data">
+        <td class="col-param">Тривалість однієї зміни</td>
+        <td class="col-unit">годин</td>
+        <td class="col-merc cell-input">
+          <input type="number" id="m_hshift" value="8" min="1" max="24" step="0.5" oninput="calc()">
+        </td>
+        <td class="col-led cell-input">
+          <input type="number" id="l_hshift" value="8" min="1" max="24" step="0.5" oninput="calc()">
+        </td>
+      </tr>
+
+      <!-- Row 11: Duty cycle (%) -->
+      <tr class="row-data">
+        <td class="col-param">Ефективний час роботи сушок (Робочий цикл)</td>
+        <td class="col-unit">%</td>
+        <td class="col-merc cell-input">
+          <input type="number" id="m_duty" value="60" min="0" max="100" step="1" oninput="calc()">
+        </td>
+        <td class="col-led cell-input">
+          <input type="number" id="l_duty" value="60" min="0" max="100" step="1" oninput="calc()">
+        </td>
+      </tr>
+
+      <!-- Row 12: System power (kW) -->
+      <tr class="row-data">
+        <td class="col-param">Електрична потужність системи сушіння</td>
+        <td class="col-unit">кВт</td>
+        <td class="col-merc cell-input">
+          <input type="number" id="m_power" value="100" min="0" step="0.1" oninput="calc()">
+        </td>
+        <td class="col-led cell-input">
+          <input type="number" id="l_power" value="35" min="0" step="0.1" oninput="calc()">
+        </td>
+      </tr>
+
+      <!-- Row 13: Lamp/diode replacement cost -->
+      <tr class="row-data">
+        <td class="col-param">Вартість комплекту ламп / діодів на рік</td>
+        <td class="col-unit">грн/рік</td>
+        <td class="col-merc cell-input">
+          <input type="number" id="m_lamps" value="150000" min="0" step="1000" oninput="calc()">
+        </td>
+        <td class="col-led cell-input">
+          <input type="number" id="l_lamps" value="0" min="0" step="1000" oninput="calc()">
+        </td>
+      </tr>
+
+      <!-- Row 14: Maintenance -->
+      <tr class="row-data">
+        <td class="col-param">Обслуговування (витяжки, чилери, запчастини)</td>
+        <td class="col-unit">грн/рік</td>
+        <td class="col-merc cell-input">
+          <input type="number" id="m_maint" value="150000" min="0" step="1000" oninput="calc()">
+        </td>
+        <td class="col-led cell-input">
+          <input type="number" id="l_maint" value="20000" min="0" step="1000" oninput="calc()">
+        </td>
+      </tr>
+
+      <!-- ═══ SECTION 2: CALCULATIONS ═══ -->
+      <tr class="row-section">
+        <td colspan="4">2. Розрахунок енергоспоживання та вартості</td>
+      </tr>
+
+      <!-- Row 16: Weighted tariff -->
+      <tr class="row-data">
+        <td class="col-param">Середньозважений тариф (Мережа + Генератор)</td>
+        <td class="col-unit">грн/кВт·год</td>
+        <td class="col-merc cell-calc" id="m_tariff">—</td>
+        <td class="col-led cell-calc" id="l_tariff">—</td>
+      </tr>
+
+      <!-- Row 17: Annual working hours -->
+      <tr class="row-data">
+        <td class="col-param">Кількість робочих годин системи на рік</td>
+        <td class="col-unit">годин</td>
+        <td class="col-merc cell-calc" id="m_hours">—</td>
+        <td class="col-led cell-calc" id="l_hours">—</td>
+      </tr>
+
+      <!-- Row 18: Annual energy consumption -->
+      <tr class="row-data">
+        <td class="col-param">Річне енергоспоживання</td>
+        <td class="col-unit">кВт·год</td>
+        <td class="col-merc cell-calc" id="m_energy">—</td>
+        <td class="col-led cell-calc" id="l_energy">—</td>
+      </tr>
+
+      <!-- Row 19: Annual electricity cost -->
+      <tr class="row-data">
+        <td class="col-param">Витрати на електроенергію в рік</td>
+        <td class="col-unit">грн/рік</td>
+        <td class="col-merc cell-calc" id="m_eleccost">—</td>
+        <td class="col-led cell-calc" id="l_eleccost">—</td>
+      </tr>
+
+      <!-- Row 20: Annual parts & service -->
+      <tr class="row-data">
+        <td class="col-param">Витрати на запчастини та сервіс в рік</td>
+        <td class="col-unit">грн/рік</td>
+        <td class="col-merc cell-calc" id="m_parts">—</td>
+        <td class="col-led cell-calc" id="l_parts">—</td>
+      </tr>
+
+      <!-- ═══ SECTION 3: SUMMARY ═══ -->
+      <tr class="row-section">
+        <td colspan="4">3. Підсумкова економія</td>
+      </tr>
+
+      <!-- Row 22: Total annual costs -->
+      <tr class="row-data row-total">
+        <td class="col-param" style="font-weight:700;">Загальні витрати на систему в рік</td>
+        <td class="col-unit">грн/рік</td>
+        <td class="col-merc cell-result" id="m_total">—</td>
+        <td class="col-led cell-result" id="l_total">—</td>
+      </tr>
+
+      <!-- Row 23: Net savings -->
+      <tr class="row-savings">
+        <td class="savings-label" colspan="2">Чиста економія від переходу на GEW LED (на рік):</td>
+        <td class="savings-value" colspan="2" id="savings">—</td>
+      </tr>
+
+    </tbody>
+  </table>
+
+  <!-- ═══ CHART ═══ -->
+  <div class="chart-card">
+    <h2 class="chart-card-title">Порівняння загальних витрат на рік (грн)</h2>
+    <div class="chart-svg-wrap">
+      <svg id="chart-svg" viewBox="0 0 800 380" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div class="chart-legend">
+      <div class="chart-legend-item">
+        <div class="chart-legend-swatch" style="background:#4472C4;"></div>
+        Традиційна ртутна УФ-система
+      </div>
+      <div class="chart-legend-item">
+        <div class="chart-legend-swatch" style="background:#7c3aed;"></div>
+        Система GEW LED
+      </div>
+    </div>
+  </div>
+
+  <p class="footer">Всі розрахунки виконуються автоматично на основі введених даних · GEW LED Calculator</p>
+</div>
+
+<script>
+  function v(id) {
+    return parseFloat(document.getElementById(id).value) || 0;
+  }
+
+  function fmt(n, decimals) {
+    if (decimals === undefined) decimals = 0;
+    return n.toLocaleString('uk-UA', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    });
+  }
+
+  function set(id, value, decimals) {
+    document.getElementById(id).textContent = fmt(value, decimals);
+  }
+
+  function calc() {
+    // ── Inputs ──
+    var m_grid     = v('m_grid'),     l_grid     = v('l_grid');
+    var m_gen      = v('m_gen'),      l_gen      = v('l_gen');
+    var m_genshare = v('m_genshare') / 100,  l_genshare = v('l_genshare') / 100;
+    var m_days     = v('m_days'),     l_days     = v('l_days');
+    var m_shifts   = v('m_shifts'),   l_shifts   = v('l_shifts');
+    var m_hshift   = v('m_hshift'),   l_hshift   = v('l_hshift');
+    var m_duty     = v('m_duty') / 100,     l_duty     = v('l_duty') / 100;
+    var m_power    = v('m_power'),    l_power    = v('l_power');
+    var m_lamps    = v('m_lamps'),    l_lamps    = v('l_lamps');
+    var m_maint    = v('m_maint'),    l_maint    = v('l_maint');
+
+    // ── Row 16: Weighted tariff ──
+    var m_tariff = (m_grid * (1 - m_genshare)) + (m_gen * m_genshare);
+    var l_tariff = (l_grid * (1 - l_genshare)) + (l_gen * l_genshare);
+    set('m_tariff', m_tariff, 2);
+    set('l_tariff', l_tariff, 2);
+
+    // ── Row 17: Annual working hours ──
+    var m_hours = m_days * m_shifts * m_hshift * m_duty;
+    var l_hours = l_days * l_shifts * l_hshift * l_duty;
+    set('m_hours', m_hours, 1);
+    set('l_hours', l_hours, 1);
+
+    // ── Row 18: Annual energy consumption ──
+    var m_energy = m_hours * m_power;
+    var l_energy = l_hours * l_power;
+    set('m_energy', m_energy, 0);
+    set('l_energy', l_energy, 0);
+
+    // ── Row 19: Annual electricity cost ──
+    var m_eleccost = m_energy * m_tariff;
+    var l_eleccost = l_energy * l_tariff;
+    set('m_eleccost', m_eleccost, 0);
+    set('l_eleccost', l_eleccost, 0);
+
+    // ── Row 20: Annual parts & service ──
+    var m_parts = m_lamps + m_maint;
+    var l_parts = l_lamps + l_maint;
+    set('m_parts', m_parts, 0);
+    set('l_parts', l_parts, 0);
+
+    // ── Row 22: Total annual costs ──
+    var m_total = m_eleccost + m_parts;
+    var l_total = l_eleccost + l_parts;
+    set('m_total', m_total, 0);
+    set('l_total', l_total, 0);
+
+    // ── Row 23: Net savings ──
+    var savings = m_total - l_total;
+    var el = document.getElementById('savings');
+    if (savings >= 0) {
+      el.innerHTML = '<span id="savings-positive">+ ' + fmt(savings, 0) + ' грн/рік</span>';
+    } else {
+      el.innerHTML = '<span id="savings-negative">− ' + fmt(Math.abs(savings), 0) + ' грн/рік</span>';
+    }
+
+    drawChart(m_total, l_total);
+  }
+
+  // ── Chart ──
+  var MERC_COLOR = '#4472C4';
+  var LED_COLOR  = '#7c3aed';
+
+  function niceMax(rawMax, ticks) {
+    if (rawMax <= 0) return ticks * 1000000;
+    var step = rawMax / ticks;
+    var exp = Math.pow(10, Math.floor(Math.log10(step)));
+    var f = step / exp;
+    var nice = f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10;
+    return nice * exp * ticks;
+  }
+
+  function svgEl(tag, attrs) {
+    var el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+
+  function svgText(content, attrs) {
+    var el = svgEl('text', attrs);
+    el.textContent = content;
+    return el;
+  }
+
+  function drawChart(mercTotal, ledTotal) {
+    var svg = document.getElementById('chart-svg');
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    var W = 800, H = 380;
+    var mt = 20, mr = 30, mb = 90, ml = 150;
+    var pw = W - ml - mr;   // 620
+    var ph = H - mt - mb;   // 270
+
+    var TICKS = 5;
+    var yMax = niceMax(Math.max(mercTotal, ledTotal) * 1.18, TICKS);
+    var tickStep = yMax / TICKS;
+
+    function yPos(val) { return mt + ph - (val / yMax) * ph; }
+
+    // ── Gridlines & Y labels ──
+    for (var i = 0; i <= TICKS; i++) {
+      var val = tickStep * i;
+      var y = yPos(val);
+      svg.appendChild(svgEl('line', {
+        x1: ml, y1: y, x2: ml + pw, y2: y,
+        stroke: i === 0 ? '#aaa' : '#e2e8f0',
+        'stroke-width': i === 0 ? 1.5 : 1
+      }));
+      svg.appendChild(svgText(fmt(val, 0), {
+        x: ml - 10, y: y + 4,
+        'text-anchor': 'end', 'font-size': '11',
+        fill: '#718096', 'font-family': 'sans-serif'
+      }));
+    }
+
+    // ── Y axis line ──
+    svg.appendChild(svgEl('line', {
+      x1: ml, y1: mt, x2: ml, y2: mt + ph,
+      stroke: '#aaa', 'stroke-width': 1.5
+    }));
+
+    // ── Y axis title ──
+    var yLabel = svgEl('text', {
+      transform: 'rotate(-90)',
+      x: -(mt + ph / 2), y: '18',
+      'text-anchor': 'middle', 'font-size': '12',
+      fill: '#4a5568', 'font-family': 'sans-serif'
+    });
+    yLabel.textContent = 'Гривень на рік';
+    svg.appendChild(yLabel);
+
+    // ── Bars ──
+    var barW = 150;
+    var groupW = pw / 2;
+    var barOff = (groupW - barW) / 2;
+
+    var bars = [
+      { val: mercTotal, color: MERC_COLOR, label1: 'Традиційна ртутна', label2: 'УФ-система' },
+      { val: ledTotal,  color: LED_COLOR,  label1: 'Система GEW LED',   label2: null }
+    ];
+
+    bars.forEach(function(bar, idx) {
+      var bx = ml + groupW * idx + barOff;
+      var bh = yMax > 0 ? (bar.val / yMax) * ph : 0;
+      var by = mt + ph - bh;
+      var cx = bx + barW / 2;
+
+      // Bar shadow / depth effect (thin darker rect offset)
+      svg.appendChild(svgEl('rect', {
+        x: bx + 4, y: by + 4, width: barW, height: bh,
+        fill: 'rgba(0,0,0,0.10)', rx: 4, ry: 4
+      }));
+
+      // Bar
+      svg.appendChild(svgEl('rect', {
+        x: bx, y: by, width: barW, height: bh,
+        fill: bar.color, rx: 4, ry: 4
+      }));
+
+      // Value label above bar
+      svg.appendChild(svgText(fmt(bar.val, 0) + ' грн', {
+        x: cx, y: by - 9,
+        'text-anchor': 'middle', 'font-size': '12',
+        'font-weight': 'bold', fill: bar.color,
+        'font-family': 'sans-serif'
+      }));
+
+      // X category label (line 1)
+      svg.appendChild(svgText(bar.label1, {
+        x: cx, y: mt + ph + 22,
+        'text-anchor': 'middle', 'font-size': '12',
+        fill: '#2d3748', 'font-family': 'sans-serif'
+      }));
+      // X category label (line 2 if any)
+      if (bar.label2) {
+        svg.appendChild(svgText(bar.label2, {
+          x: cx, y: mt + ph + 38,
+          'text-anchor': 'middle', 'font-size': '12',
+          fill: '#2d3748', 'font-family': 'sans-serif'
+        }));
+      }
+    });
+
+    // ── X axis title ──
+    svg.appendChild(svgText('Технологія', {
+      x: ml + pw / 2, y: H - 6,
+      'text-anchor': 'middle', 'font-size': '12',
+      fill: '#4a5568', 'font-family': 'sans-serif'
+    }));
+  }
+
+  // Run on load with defaults
+  calc();
+</script>
+</body>
+</html>
